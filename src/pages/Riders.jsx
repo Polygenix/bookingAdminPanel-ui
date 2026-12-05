@@ -37,15 +37,6 @@ const isRiderActive = (rider) => {
   );
 };
 
-const columns = [
-  { key: 'name', label: 'Name' },
-  { key: 'email', label: 'Email' },
-  { key: 'phone', label: 'Phone' },
-  { key: 'vehicleType', label: 'Vehicle Type' },
-  { key: 'licenseNumber', label: 'License' },
-  { key: 'status', label: 'Status' },
-];
-
 function getPagination(response) {
   const data = response?.data;
   return response?.pagination ?? response?.meta ?? (data && !Array.isArray(data) ? data.pagination ?? data.meta : undefined);
@@ -245,6 +236,77 @@ export default function Riders() {
       });
     }
   };
+
+  const toggleRiderVerification = async (rider) => {
+    const riderId = rider?._id ?? rider?.id ?? rider?.riderId;
+    if (!riderId) {
+      toast('Unable to update rider verification: rider ID is missing', 'error');
+      return;
+    }
+
+    const key = String(riderId);
+    setUpdatingStatus((current) => ({ ...current, [key]: true }));
+    try {
+      if (rider.isVerified) {
+        await api.put(`/api/riders/${encodeURIComponent(riderId)}`, { isVerified: false });
+        setRiders((current) =>
+          current.map((item) => {
+            const itemId = item?._id ?? item?.id ?? item?.riderId;
+            return String(itemId) === key ? { ...item, isVerified: false } : item;
+          })
+        );
+        toast('Rider unverified successfully');
+      } else {
+        await api.patch(`/api/riders/${encodeURIComponent(riderId)}/verify`);
+        setRiders((current) =>
+          current.map((item) => {
+            const itemId = item?._id ?? item?.id ?? item?.riderId;
+            return String(itemId) === key ? { ...item, isVerified: true } : item;
+          })
+        );
+        toast('Rider verified successfully');
+      }
+    } catch (e) {
+      toast(e.message, 'error');
+    } finally {
+      setUpdatingStatus((current) => {
+        const next = { ...current };
+        delete next[key];
+        return next;
+      });
+    }
+  };
+
+  const columns = [
+    { key: 'name', label: 'Name' },
+    { key: 'email', label: 'Email' },
+    { key: 'phone', label: 'Phone' },
+    { key: 'vehicleType', label: 'Vehicle Type' },
+    { key: 'licenseNumber', label: 'License' },
+    { key: 'status', label: 'Status' },
+    {
+      key: 'isVerified',
+      label: 'Verified',
+      render: (r) => (
+        <label className="toggle-switch">
+          <input
+            type="checkbox"
+            checked={r.isVerified}
+            onChange={() => toggleRiderVerification(r)}
+            disabled={!!updatingStatus[String(r._id ?? r.id ?? r.riderId)]}
+          />
+          <span className="toggle-slider"></span>
+          <span className="toggle-label">
+            {updatingStatus[String(r._id ?? r.id ?? r.riderId)]
+              ? 'Updating…'
+              : r.isVerified
+                ? 'Yes'
+                : 'No'}
+          </span>
+        </label>
+      )
+    },
+  ];
 
   return (
     <>
