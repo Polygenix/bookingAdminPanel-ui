@@ -47,6 +47,12 @@ const P = {
       <circle cx="12" cy="12" r="3" />
     </>
   ),
+  'eye-off': (
+    <>
+      <path d="M2 2l20 20M9.9 5a9.95 9.95 0 0 1 10.1 10M6 6a9.95 9.95 0 0 0 10.1 10M12 7a5 5 0 1 0 5 5" />
+      <path d="m2 2 20 20" />
+    </>
+  ),
   edit: <path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16zM14 6l4 4" />,
   trash: <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />,
   menu: <path d="M4 6h16M4 12h16M4 18h16" />,

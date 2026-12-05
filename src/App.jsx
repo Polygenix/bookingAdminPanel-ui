@@ -9,6 +9,7 @@ import TimeSlots from './pages/TimeSlots.jsx';
 import Reports from './pages/Reports.jsx';
 import Payments from './pages/Payments.jsx';
 import Customers from './pages/Customers.jsx';
+import Riders from './pages/Riders.jsx';
 
 function Protected({ children }) {
   return getToken() ? children : <Navigate to="/login" replace />;
@@ -32,6 +33,7 @@ export default function App() {
         <Route path="reports" element={<Reports />} />
         <Route path="payments" element={<Payments />} />
         <Route path="customers" element={<Customers />} />
+        <Route path="riders" element={<Riders />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

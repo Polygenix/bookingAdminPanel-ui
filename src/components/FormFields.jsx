@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { api } from '../api.js';
+import Icon from './Icons.jsx';
 import { useToast } from './Toast.jsx';
 
 export function initialValues(fields, row) {
@@ -29,6 +30,32 @@ export function buildPayload(fields, values, keepEmpty = false) {
 }
 
 const MAX_MB = 5;
+
+/** Password field with show/hide toggle */
+function PasswordField({ field, value, onChange }) {
+  const [showPassword, setShowPassword] = useState(false);
+
+  return (
+    <div className="password-field">
+      <input
+        type={showPassword ? 'text' : 'password'}
+        value={value}
+        required={field.required}
+        minLength={field.minLength}
+        onChange={(e) => onChange(e.target.value)}
+      />
+      <button
+        type="button"
+        className="icon-btn password-toggle"
+        onClick={() => setShowPassword(!showPassword)}
+        title={showPassword ? 'Hide password' : 'Show password'}
+        aria-label={showPassword ? 'Hide password' : 'Show password'}
+      >
+        <Icon name={showPassword ? 'eye-off' : 'eye'} size={18} />
+      </button>
+    </div>
+  );
+}
 
 /** File picker that uploads to POST /api/common/upload and stores the returned fileUrl as the field value. */
 function ImageField({ field, value, onChange }) {
@@ -95,6 +122,15 @@ export default function FormFields({ fields, values, onChange }) {
             <span>{f.label}</span>
             <ImageField field={f} value={values[f.name]} onChange={(v) => set(f.name, v)} />
           </div>
+        ) : f.type === 'password' ? (
+          <label key={f.name} className="field password-wrapper">
+            <span>
+              {f.label}
+              {f.required && <em className="req"> *</em>}
+            </span>
+            <PasswordField field={f} value={values[f.name]} onChange={(v) => set(f.name, v)} />
+            {f.minLength && <small className="muted">Minimum {f.minLength} characters</small>}
+          </label>
         ) : (
           <label key={f.name} className={`field ${f.type === 'checkbox' ? 'check' : ''}`}>
             <span>

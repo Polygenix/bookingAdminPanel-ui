@@ -14,11 +14,12 @@ const NAV = [
       { to: '/reports', label: 'Reports', icon: 'file' },
       { to: '/payments', label: 'Payments', icon: 'wallet' },
       { to: '/customers', label: 'Customers', icon: 'dashboard' },
+      { to: '/riders', label: 'Riders', icon: 'dashboard' },
     ],
   },
 ];
 
-const TITLES = { '/': 'Dashboard', '/bookings': 'Bookings', '/tests': 'Tests', '/time-slots': 'Time Slots', '/reports': 'Reports', '/payments': 'Payments', '/customers': 'Customers' };
+const TITLES = { '/': 'Dashboard', '/bookings': 'Bookings', '/tests': 'Tests', '/time-slots': 'Time Slots', '/reports': 'Reports', '/payments': 'Payments', '/customers': 'Customers', '/riders': 'Riders' };
 
 export default function Layout() {
   const navigate = useNavigate();
