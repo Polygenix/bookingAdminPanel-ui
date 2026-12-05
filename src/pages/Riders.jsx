@@ -18,6 +18,15 @@ const riderFields = [
   { name: 'licenseNumber', label: 'License Number', required: true },
 ];
 
+const riderEditFields = [
+  { name: 'name', label: 'Name', required: true },
+  { name: 'email', label: 'Email', type: 'email', required: true },
+  { name: 'phone', label: 'Phone', required: true },
+  { name: 'vehicleType', label: 'Vehicle Type', type: 'select', options: ['bike', 'auto', 'car'], required: true },
+  { name: 'licenseNumber', label: 'License Number', required: true },
+  { name: 'status', label: 'Status', type: 'select', options: ['active', 'inactive', 'suspended'] },
+];
+
 const isRiderActive = (rider) => {
   const value = rider.status ?? rider.isActive ?? rider.is_active ?? rider.active;
   return (
@@ -115,7 +124,7 @@ export default function Riders() {
 
   const openEdit = (rider) => {
     setEditingRider(rider);
-    setValues(initialValues(riderFields, rider));
+    setValues(initialValues(riderEditFields, rider));
   };
 
   const closeForm = () => {
@@ -158,13 +167,16 @@ export default function Riders() {
 
     setSaving(true);
     try {
-      await api.put(`/api/riders/${encodeURIComponent(riderId)}`, {
+      const payload = {
         name: values.name,
         email: values.email,
         phone: values.phone,
         vehicleType: values.vehicleType,
         licenseNumber: values.licenseNumber,
-      });
+      };
+      if (values.status) payload.status = values.status;
+
+      await api.put(`/api/riders/${encodeURIComponent(riderId)}`, payload);
       toast('Rider updated successfully');
       closeForm();
       loadRiders();
@@ -367,7 +379,7 @@ export default function Riders() {
           }
         >
           <form id="rider-edit-form" className="form" onSubmit={saveRider}>
-            <FormFields fields={riderFields.filter(f => f.name !== 'password')} values={values} onChange={setValues} />
+            <FormFields fields={riderEditFields} values={values} onChange={setValues} />
             <button type="submit" hidden />
           </form>
         </Modal>
